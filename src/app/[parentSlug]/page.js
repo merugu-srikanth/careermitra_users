@@ -67,7 +67,7 @@ export async function generateMetadata({ params }) {
 async function getArticlesForParent(parentId, parentSlug) {
   try {
     const url = parentId
-      ? `${INTERNAL_API_BASE_URL}/blogs?parent_category_id=${parentId}&limit=100`
+      ? `${INTERNAL_API_BASE_URL}/blogs?parent_category_id=${parentId}&limit=500`
       : (parentSlug === "articles" ? `${INTERNAL_API_BASE_URL}/blogs?page=1&limit=40` : null);
     if (!url) return [];
     const res = await fetch(url, {

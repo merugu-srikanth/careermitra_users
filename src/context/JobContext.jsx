@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { PUBLIC_API_BASE_URL, buildJobsListingUrl } from "@/utils/api";
 import { mapUnifiedJob } from "@/utils/jobMapper";
 
@@ -55,12 +55,16 @@ export function JobProvider({ children }) {
     }
   };
 
+  // Fetch only once some component on the page actually uses this data
+  // (via useJobs()), instead of on every page of the site from the root layout.
+  const [requested, setRequested] = useState(false);
+  const request = useCallback(() => setRequested(true), []);
   useEffect(() => {
-    fetchJobs();
-  }, []);
+    if (requested) fetchJobs();
+  }, [requested]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <JobContext.Provider value={{ allJobs, loading, error, refreshJobs: fetchJobs }}>
+    <JobContext.Provider value={{ allJobs, loading, error, refreshJobs: fetchJobs, request }}>
       {children}
     </JobContext.Provider>
   );
@@ -68,6 +72,10 @@ export function JobProvider({ children }) {
 
 export function useJobs() {
   const context = useContext(JobContext);
+  const request = context?.request;
+  useEffect(() => {
+    request?.();
+  }, [request]);
   if (!context) {
     throw new Error("useJobs must be used within a JobProvider");
   }

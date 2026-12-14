@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { PUBLIC_API_BASE_URL } from "@/utils/api";
 
 const BlogContext = createContext(null);
@@ -31,7 +31,7 @@ export function BlogProvider({ children }) {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetch(`${PUBLIC_API_BASE_URL}/blogs?page=1&limit=200`);
+      const res = await fetch(`${PUBLIC_API_BASE_URL}/blogs?page=1&limit=500`);
       const data = await res.json();
       const d = data.data || data;
       const allBlogs = (d.articles || []).map(normalizeBlog);
@@ -44,19 +44,29 @@ export function BlogProvider({ children }) {
     }
   };
 
+  // Fetch only once some component on the page actually uses this data
+  // (via useBlogs()), instead of on every page of the site from the root layout.
+  const [requested, setRequested] = useState(false);
+  const request = useCallback(() => setRequested(true), []);
   useEffect(() => {
-    fetchBlogs();
-  }, []);
+    if (requested) fetchBlogs();
+  }, [requested]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <BlogContext.Provider value={{ blogs, loading, error, refreshBlogs: fetchBlogs }}>
+    <BlogContext.Provider value={{ blogs, loading, error, refreshBlogs: fetchBlogs, request }}>
       {children}
     </BlogContext.Provider>
   );
 }
 
-export function useBlogs() {
+// `enabled: false` lets an always-mounted component (e.g. the search modal)
+// subscribe without downloading the blogs until it is actually used.
+export function useBlogs({ enabled = true } = {}) {
   const context = useContext(BlogContext);
+  const request = context?.request;
+  useEffect(() => {
+    if (enabled) request?.();
+  }, [request, enabled]);
   if (!context) {
     throw new Error("useBlogs must be used within a BlogProvider");
   }

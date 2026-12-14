@@ -112,7 +112,7 @@ export default async function Page({ params }) {
   if (result.type === "category") {
     let initialArticles = [];
     try {
-      const res = await fetch(`${INTERNAL_API_BASE_URL}/blogs?child_category_id=${result.childId}&limit=100`, {
+      const res = await fetch(`${INTERNAL_API_BASE_URL}/blogs?child_category_id=${result.childId}&limit=500`, {
         next: { revalidate: 300 },
       });
       const json = await res.json();

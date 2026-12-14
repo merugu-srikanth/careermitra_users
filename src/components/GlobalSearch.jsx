@@ -276,7 +276,7 @@ export default function GlobalSearchModal({ open, onClose, categoryTree }) {
   }, [open, debounced, categoryTree]);
 
   // Articles: score each by how many typed words it contains.
-  const { blogs } = useBlogs();
+  const { blogs } = useBlogs({ enabled: open });
   const blogResults = useMemo(() => {
     if (debounced.length < MIN_CHARS || !blogs?.length) return null;
     const blogSection = SECTIONS.find((s) => s.key === "blogs");

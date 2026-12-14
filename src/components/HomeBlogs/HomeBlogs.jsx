@@ -545,7 +545,7 @@ const HomeBlogs = ({ initialSections = [] }) => {
                     const parent = parents.find(p => p.slug === sec.slug || slugify(p.name) === sec.slug);
                     if (!parent) return { ...sec, blogs: [] };
                     try {
-                        const res = await fetch(`https://careermitra.in/api/blogs?parent_category_id=${parent.id}`);
+                        const res = await fetch(`https://careermitra.in/api/blogs?parent_category_id=${parent.id}&limit=8`);
                         const json = await res.json();
                         const articles = (json.data || json).articles || [];
                         return { ...sec, blogs: articles.slice(0, 8).map(normalizeBlog) };

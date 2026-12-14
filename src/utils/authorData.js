@@ -104,7 +104,7 @@ export const getAuthorProfile = cache(async (authorId) => {
       .slice(0, 6)
       .map(trimBlog);
 
-    const authorHandleBase = author.email?.split("@")[0] || author.author_name || author.name || "author";
+    const authorHandleBase = author.author_name || author.name || "author"; // never derive from email (private)
 
     return {
       author: {
