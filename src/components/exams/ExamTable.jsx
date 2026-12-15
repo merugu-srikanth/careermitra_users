@@ -9,13 +9,55 @@ export const examDate = (value) => {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 };
 
+// Today in India as "YYYY-MM-DD" (the API sends dates in this form too).
+export const todayIST = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+
+/**
+ * The month an exam is listed under (home box and /exams tabs): its exam date's month.
+ * Returns { key: "2026-12", label: "Dec 2026" }, or null when the exam date is missing or over.
+ */
+export const examMonth = (exam, today = todayIST()) => {
+  const date = exam.examDate && exam.examDate >= today ? exam.examDate : null;
+  if (!date) return null;
+  const [y, m] = date.split("-");
+  return { key: `${y}-${m}`, label: `${MONTHS[Number(m) - 1]} ${y}` };
+};
+
+// Same order as the API: nearest exam date first, then exams with no exam date, then past ones.
+const sortDate = (exam, today) =>
+  exam.examDate && exam.examDate >= today ? `0${exam.examDate}` : !exam.examDate ? "1" : "2";
+
+/** Exams by nearest exam date (the API already sends them so; this keeps any list right). */
+export const byExamDate = (exams, today = todayIST()) =>
+  [...exams].sort((a, b) => sortDate(a, today).localeCompare(sortDate(b, today)));
+
+const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * The month to feature: the current month (India time), or — when it has no
+ * exams left — the nearest month that does. So in December only December's
+ * exams show, and January's take over by themselves when January comes.
+ * Returns { key: "2026-12", name: "December", exams: [...] } or null.
+ */
+export const featuredMonth = (exams, today = todayIST()) => {
+  const current = today.slice(0, 7);
+  const keyed = exams.map((exam) => ({ exam, key: examMonth(exam, today)?.key }));
+  const keys = [...new Set(keyed.map((k) => k.key).filter(Boolean))].sort();
+  const key = keys.includes(current) ? current : keys[0];
+  if (!key) return null;
+  return {
+    key,
+    name: FULL_MONTHS[Number(key.slice(5, 7)) - 1],
+    // nearest exam date first, whatever order they came in
+    exams: byExamDate(keyed.filter((k) => k.key === key).map((k) => k.exam), today),
+  };
+};
+
 export function ExamTableHead({ className = "" }) {
   return (
     <thead className={`bg-orange-50 text-[10px] sm:text-xs uppercase tracking-wide text-orange-800 ${className}`}>
       <tr>
         <th scope="col" className="px-3 sm:px-4 py-3 text-left font-semibold">Exam</th>
-        <th scope="col" className="hidden md:table-cell px-4 py-3 text-left font-semibold w-32">Apply from</th>
-        <th scope="col" className="px-2 sm:px-4 py-3 text-left font-semibold w-[84px] sm:w-32">Last date</th>
         <th scope="col" className="px-2 sm:px-4 py-3 text-left font-semibold w-[84px] sm:w-32">Exam date</th>
       </tr>
     </thead>
@@ -45,9 +87,7 @@ export function ExamRow({ exam, details = false, hidden = false }) {
           )}
         </div>
       </td>
-      <td className="hidden md:table-cell px-4 py-3 text-xs text-slate-600 whitespace-nowrap">{examDate(exam.applicationStartDate)}</td>
-      <td className="px-2 sm:px-4 py-3 text-[11px] sm:text-xs font-semibold text-rose-600">{examDate(exam.applicationEndDate)}</td>
-      <td className="px-2 sm:px-4 py-3 text-[11px] sm:text-xs text-slate-700">{examDate(exam.examDate)}</td>
+      <td className="px-2 sm:px-4 py-3 text-[11px] sm:text-xs font-semibold text-rose-600 whitespace-nowrap">{examDate(exam.examDate)}</td>
     </tr>
   );
 }

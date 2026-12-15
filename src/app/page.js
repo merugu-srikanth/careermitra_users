@@ -121,7 +121,7 @@ async function getInitialAnnouncements() {
 
 async function getInitialExams() {
   try {
-    const res = await fetch(`${INTERNAL_API_BASE_URL}/exams?limit=10`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    const res = await fetch(`${INTERNAL_API_BASE_URL}/exams?limit=100`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     const json = await res.json();
     return json.success ? json.data.items : [];
   } catch (err) {

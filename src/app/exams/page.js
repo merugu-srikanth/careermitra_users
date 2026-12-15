@@ -20,10 +20,10 @@ export const metadata = {
   },
 };
 
-// First screen of exams in the server HTML; the browser loads the rest on scroll.
+// All exams (up to the API maximum) in the server HTML, already in deadline order; more load on scroll.
 async function getFirstExams() {
   try {
-    const res = await fetch(`${INTERNAL_API_BASE_URL}/exams?limit=20`, {
+    const res = await fetch(`${INTERNAL_API_BASE_URL}/exams?limit=100`, {
       next: { revalidate: 300 },
       signal: AbortSignal.timeout(8000),
     });

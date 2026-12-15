@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import AdSenseUnit from "@/components/Ads/AdSenseUnit";
 import { API_BASE_URL } from "@/utils/api";
-import { ExamRow, ExamTableHead } from "@/components/exams/ExamTable";
+import { ExamRow, ExamTableHead, byExamDate, examMonth, featuredMonth } from "@/components/exams/ExamTable";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 100; // the API maximum: all exams normally arrive at once, so every month tab is complete
 const RAIL_SLOT = "8664505684"; // AdSense "Sidebar-01"
 
 // Side rails only where there is room beside the table.
@@ -39,6 +39,26 @@ export default function ExamsClient({ initial }) {
   const busy = useRef(false);
   const endRef = useRef(null);
   const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
+  // Opens on the same month the home page features (this month); other months are one tap away.
+  const [month, setMonth] = useState(() => featuredMonth(initial?.items || [])?.key ?? "all");
+
+  // One tab per month that has exams (API order is by deadline, so months come out in date order).
+  const tabs = useMemo(() => {
+    const byKey = new Map();
+    let undated = 0;
+    for (const exam of exams) {
+      const m = examMonth(exam);
+      if (!m) { undated += 1; continue; }
+      const tab = byKey.get(m.key) || { ...m, count: 0 };
+      tab.count += 1;
+      byKey.set(m.key, tab);
+    }
+    const list = [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
+    if (undated) list.push({ key: "other", label: "Other", count: undated });
+    return list;
+  }, [exams]);
+
+  const shown = byExamDate(month === "all" ? exams : exams.filter((exam) => (examMonth(exam)?.key ?? "other") === month));
 
   const loadMore = useCallback(async () => {
     if (busy.current) return;
@@ -82,14 +102,41 @@ export default function ExamsClient({ initial }) {
         </nav>
         <h1 className="mt-2 text-2xl md:text-3xl font-bold text-slate-900">Latest Exams &amp; Important Dates</h1>
         <p className="mt-2 text-sm text-slate-500">
-          Application dates and exam dates of current exams, newest posting first. Always confirm on the official website before applying.
+          Exam dates of current exams, nearest exam date first. Always confirm on the official website before applying.
         </p>
 
-        <div className="mt-5 overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
+        {tabs.length > 1 && (
+          <div role="tablist" aria-label="Filter exams by month" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+            {[{ key: "all", label: "All", count: exams.length }, ...tabs].map((tab) => {
+              const active = month === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMonth(tab.key)}
+                  className={`shrink-0 rounded-full border px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+                    active
+                      ? "border-orange-500 bg-orange-500 text-white shadow-sm"
+                      : "border-orange-200 bg-white text-slate-700 hover:border-orange-400 hover:text-orange-600"
+                  }`}
+                >
+                  {tab.label}
+                  <span className={`ml-1.5 rounded-full px-1.5 text-[10px] ${active ? "bg-white/25" : "bg-orange-50 text-orange-700"}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="mt-4 overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
           <table className="w-full table-fixed border-collapse">
             <ExamTableHead />
             <tbody>
-              {exams.map((exam) => <ExamRow key={exam.id} exam={exam} details />)}
+              {shown.map((exam) => <ExamRow key={exam.id} exam={exam} />)}
             </tbody>
           </table>
           {!exams.length && !hasMore && (

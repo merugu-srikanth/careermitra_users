@@ -63,7 +63,8 @@ const navLinks = [
 
   // Tools — sits right after Explore (shows in both the desktop bar and the mobile drawer)
   { name: "Tools", path: "/tools/exam-image-compressor", Icon: FaTools },
-  { name: "Exams", path: "/exams", Icon: FaBookOpen },
+  // Exams nav item hidden for now (page still reachable from the home "More Exams" button):
+  // { name: "Exams", path: "/exams", Icon: FaBookOpen },
 ];
 
 
