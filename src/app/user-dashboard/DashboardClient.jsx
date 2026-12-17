@@ -17,6 +17,7 @@ import { getDeadlineStatusText, isDeadlineExpired } from "@/utils/jobDeadline";
 import { parseISTDate, formatISTDate, getDaysLeft, todayIST } from "@/utils/istDate";
 import { formatAge } from "@/utils/jobMapper";
 import ChatPanel from "@/components/ChatPanel";
+import ResumeHub from "@/components/resume/ResumeHub";
 
 /* ═══════════════════════════════════════════════
    INLINE SVG ICONS  (no external icon library)
@@ -63,7 +64,7 @@ const cx = (...a) => a.filter(Boolean).join(" ");
 
 /* ═══════════════ CONSTANTS ═══════════════ */
 const API_BASE = API_BASE_URL;
-const TAB_IDS = ["profile", "jobs", "announcements", "media", "chat", "settings"];
+const TAB_IDS = ["profile", "jobs", "resume", "announcements", "media", "chat", "settings"];
 
 /* ═══════════════ UTILS ═══════════════ */
 const isEV = (v) => {
@@ -1281,6 +1282,7 @@ const UserProfilePage = () => {
   const NAV = [
     { id: "profile", label: "My Profile", icon: <Ic.User className="w-3.5 h-3.5" />, desc: "Info & education" },
     { id: "jobs", label: "Job Posts", icon: <Ic.Gov className="w-3.5 h-3.5" />, desc: "Eligible govt jobs", count: jobsNavCount.total, liveCount: jobsNavCount.liveCount, newCount: jobsNavCount.newCount },
+    { id: "resume", label: "Create Resume", icon: <Ic.File className="w-3.5 h-3.5" />, desc: "Build & download your resume", tag: "NEW" },
     { id: "chat", label: "Chat Support", icon: <Ic.Chat className="w-3.5 h-3.5" />, desc: "Contact Careermitra Support" },
     // { id: "announcements", label: "Announcements", icon: <Ic.Bell className="w-3.5 h-3.5" />, desc: "Events & alerts", count: annNavCount.total, newCount: annNavCount.newCount },
     // { id: "media", label: "Media", icon: <Ic.Img className="w-3.5 h-3.5" />, desc: "Uploaded documents" },
@@ -1384,6 +1386,11 @@ const UserProfilePage = () => {
                   </div>
 
                   {/* badge */}
+                  {t.tag && (
+                    <span className={cx("shrink-0 text-[9px] font-black px-2 py-0.5 rounded-full leading-none",
+                      active ? "bg-white text-orange-600" : "bg-emerald-100 text-emerald-700"
+                    )}>{t.tag}</span>
+                  )}
                   {typeof t.count === "number" && (
                     <span className={cx("shrink-0 text-[9px] font-black px-2 py-0.5 rounded-full leading-none",
                       active ? "bg-white/25 text-white" : "bg-orange-100 text-orange-600"
@@ -1556,6 +1563,7 @@ const UserProfilePage = () => {
             <div className="h-[70vh] overflow-y-auto rounded-2xl" style={{ scrollbarWidth: "thin", scrollbarColor: "#e2e8f0 transparent" }}>
               {activeTab === "profile" && <ProfilePanel sections={sections} profile={profile} age={age} />}
               {activeTab === "jobs" && <JobsPanel token={token} />}
+              {activeTab === "resume" && <ResumeHub token={token} />}
               {activeTab === "chat" && <ChatPanel token={token} profile={profile} />}
               {activeTab === "announcements" && <AnnouncementsPanel token={token} />}
               {/* {activeTab === "media" && <MediaPanel profile={profile} />} */}

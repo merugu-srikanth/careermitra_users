@@ -6,17 +6,17 @@ import { useAuth } from "../context/AuthContext";
 import Loader from "./Loader";
 
 export default function ProtectedRoute({ children }) {
-  const { token, loading } = useAuth();
+  const { token, loading, ready } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     // If not loading and no token, redirect to login
-    if (!loading && !token) {
+    if (ready && !loading && !token) {
       router.replace("/login");
     }
-  }, [token, loading, router]);
+  }, [token, loading, ready, router]);
 
-  if (loading || !token) {
+  if (loading || !ready || !token) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader />

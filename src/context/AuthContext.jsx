@@ -7,7 +7,7 @@ import { calculateProfileCompletion, flattenEducation } from "../utils/profileCo
 
 const AuthContext = createContext();
 
-const API = "https://www.careermitra.in/api";
+const API = process.env.NEXT_PUBLIC_API_URL || "https://www.careermitra.in/api";
 const AUTH_API = `${API}/auth`;
 const PENDING_REGISTER_KEY = "pendingRegisterCredentials";
 const REGISTER_VERIFY_TOKEN_KEY = "registerVerificationToken";
@@ -74,11 +74,15 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(false);
+  // false until the saved token has been read from localStorage. Without it a hard reload of a
+  // protected page looked "logged out" for one render and was sent to /login.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setToken(localStorage.getItem("token") || null);
     }
+    setReady(true);
   }, []);
 
   // FCM registration, the enable-notifications prompt, and the foreground
@@ -366,6 +370,7 @@ export const AuthProvider = ({ children }) => {
         user,
         token,
         loading,
+        ready,
         loginWithPassword,
         loginPendingRegisteredUser,
         sendOtp,

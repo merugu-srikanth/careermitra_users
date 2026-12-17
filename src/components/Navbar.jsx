@@ -18,10 +18,11 @@ import {
 } from "react-icons/fa";
 import { calculateProfileCompletion, flattenEducation } from "../utils/profileCompletion";
 import { isDeadlineExpired } from "../utils/jobDeadline";
+import { API_BASE_URL } from "../utils/api";
 import ProfileCard from "./ProfileCard";
 import GlobalSearchModal from "./GlobalSearch";
 
-const API_BASE = "https://www.careermitra.in/api";
+const API_BASE = API_BASE_URL; // production unless NEXT_PUBLIC_API_URL is set (local development)
 
 const catSlugify = (s = '') =>
   String(s).toLowerCase().trim()

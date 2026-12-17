@@ -1,6 +1,8 @@
 import { filtersToApiParams, DEFAULT_JOB_FILTERS } from "./jobFilters";
 
-export const API_BASE_URL = "https://www.careermitra.in/api";
+// Production by default. For local development set NEXT_PUBLIC_API_URL in .env.local
+// (e.g. http://localhost:5000/api) to talk to a locally running backend instead.
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://www.careermitra.in/api";
 
 export const API_ENDPOINTS = {
   USER_PROFILE: `${API_BASE_URL}/user/profile`,

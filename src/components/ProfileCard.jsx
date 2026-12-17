@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { calculateProfileCompletion, flattenEducation } from "../utils/profileCompletion";
+import { API_BASE_URL } from "../utils/api";
 
 const AvatarSVG = ({ size = 64 }) => (
   <div
@@ -59,7 +60,7 @@ export default function ProfileCard({ token }) {
     const fetchData = async () => {
       try {
         // Fetch User Profile
-        const profileRes = await axios.get("https://careermitra.in/api/user/profile", {
+        const profileRes = await axios.get(`${API_BASE_URL}/user/profile`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const profileData = profileRes.data?.data || profileRes.data || {};
@@ -76,7 +77,7 @@ export default function ProfileCard({ token }) {
 
         const jobsSeenAt = toDateOrNull(seenStorage.jobs_seen_at);
 
-        const jobsRes = await axios.get("https://careermitra.in/api/user/recommended-jobs", {
+        const jobsRes = await axios.get(`${API_BASE_URL}/user/recommended-jobs`, {
           headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
           params: { page: 1, limit: 100 }
         });
