@@ -19,6 +19,7 @@ import ResumeForm from "./ResumeForm";
 import TemplateGallery from "./TemplateGallery";
 import { DesignPanel, SectionsPanel, ScorePanel } from "./ResumePanels";
 import SyncProfileDialog from "./SyncProfileDialog";
+import ConfirmDelete from "./ConfirmDelete";
 
 const TABS = [
   { id: "content", label: "Content" },
@@ -321,14 +322,18 @@ function Builder({ id }) {
     } catch (e) { toast.error(errorText(e)); }
   };
 
-  const remove = async () => {
-    if (!window.confirm("Delete this resume permanently? This cannot be undone.")) return;
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const remove = () => setDeleteOpen(true);
+  const confirmRemove = async () => {
+    setDeleteBusy(true);
     dirty.current = false;
     try {
       await resumeApi.remove(token, id);
       try { localStorage.removeItem(`rv-backup:${id}`); } catch { /* ignore */ }
+      toast.success("Resume deleted permanently");
       router.push("/user-dashboard?tab=resume");
-    } catch (e) { toast.error(errorText(e)); }
+    } catch (e) { toast.error(errorText(e)); setDeleteBusy(false); setDeleteOpen(false); }
   };
 
   const runMenu = (action) => {
@@ -481,6 +486,8 @@ function Builder({ id }) {
         </div>,
         document.body
       )}
+
+      <ConfirmDelete open={deleteOpen} title={doc?.title} busy={deleteBusy} onConfirm={confirmRemove} onCancel={() => setDeleteOpen(false)} />
 
       <SyncProfileDialog open={syncOpen} onClose={() => setSyncOpen(false)} token={token} resumeId={id} />
 

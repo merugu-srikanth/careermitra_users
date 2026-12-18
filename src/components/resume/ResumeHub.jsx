@@ -8,6 +8,7 @@ import { resumeApi, errorText } from "@/utils/resume/api";
 import { normalizeData, normalizeSettings } from "@/utils/resume/constants";
 import { scrollWithin } from "@/utils/resume/dom";
 import TemplateGallery, { ResumeThumb } from "./TemplateGallery";
+import ConfirmDelete from "./ConfirmDelete";
 
 function timeAgo(iso) {
   const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
@@ -31,6 +32,8 @@ export default function ResumeHub({ token }) {
   const [access, setAccess] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [resumes, setResumes] = useState(null);
+  const [deleting, setDeleting] = useState(null); // resume waiting for delete confirmation
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [pending, setPending] = useState(null); // template waiting for "from profile / from scratch"
   const [busyKey, setBusyKey] = useState("");
   const [error, setError] = useState("");
@@ -78,14 +81,18 @@ export default function ResumeHub({ token }) {
     } catch (e) { toast.error(errorText(e)); }
   };
 
-  const remove = async (r) => {
-    if (!window.confirm(`Delete “${r.title}” permanently? This cannot be undone.`)) return;
+  const confirmRemove = async () => {
+    const r = deleting;
+    if (!r) return;
+    setDeleteBusy(true);
     try {
       await resumeApi.remove(token, r.id);
       setResumes((list) => list.filter((x) => x.id !== r.id));
       try { localStorage.removeItem(`rv-backup:${r.id}`); } catch { /* ignore */ }
-      toast.success("Resume deleted");
+      toast.success("Resume deleted permanently");
+      setDeleting(null);
     } catch (e) { toast.error(errorText(e)); }
+    finally { setDeleteBusy(false); }
   };
 
   if (error) return <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm font-semibold text-rose-700">{error}</div>;
@@ -155,7 +162,7 @@ export default function ResumeHub({ token }) {
                       <button type="button" onClick={() => router.push(`/create-resume/${r.id}`)} className="rounded-lg bg-orange-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-orange-600">Edit</button>
                       <button type="button" onClick={() => router.push(`/create-resume/${r.id}?download=1`)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50">PDF</button>
                       <button type="button" onClick={() => duplicate(r)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50">Copy</button>
-                      <button type="button" onClick={() => remove(r)} className="rounded-lg px-2 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-50">Delete</button>
+                      <button type="button" onClick={() => setDeleting(r)} className="rounded-lg px-2 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-50">Delete</button>
                     </div>
                   </div>
                 </article>
@@ -179,6 +186,8 @@ export default function ResumeHub({ token }) {
           <TemplateGallery templates={templates} onSelect={setPending} busyKey={busyKey} />
         )}
       </section>
+      <ConfirmDelete open={!!deleting} title={deleting?.title} busy={deleteBusy} onConfirm={confirmRemove} onCancel={() => setDeleting(null)} />
+
       {pending && typeof document !== "undefined" && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label="How do you want to start?" onClick={() => setPending(null)}>
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
