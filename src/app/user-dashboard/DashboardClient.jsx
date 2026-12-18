@@ -12,7 +12,6 @@ import SEO from "@/components/SEO";
 import { generateWebPageSchema } from "@/utils/schemaHelpers";
 import { API_BASE_URL, API_ENDPOINTS, getApiMessage, isApiSuccess } from "@/utils/api";
 import { calculateProfileCompletion } from "@/utils/profileCompletion";
-import ProfileCard from "@/components/ProfileCard";
 import { getDeadlineStatusText, isDeadlineExpired } from "@/utils/jobDeadline";
 import { parseISTDate, formatISTDate, getDaysLeft, todayIST } from "@/utils/istDate";
 import { formatAge } from "@/utils/jobMapper";
@@ -1300,56 +1299,6 @@ const UserProfilePage = () => {
         ══════════════════════════════════ */}
         <aside className="hidden lg:flex flex-col w-64 xl:w-72 shrink-0 h-full bg-white border-r border-slate-200 overflow-hidden z-20">
 
-          {/* ── User card ── */}
-          <div className="shrink-0 px-5 pt-5 pb-4 border-b border-slate-100"
-            style={{ background: "linear-gradient(135deg,#fff7ed 0%,#ffffff 100%)" }}>
-            {/* Avatar + name */}
-            <div className="flex items-center gap-3 mb-4">
-              <AvatarSVG size={46} />
-              <div className="min-w-0">
-                <p className="text-sm font-black text-slate-800 truncate leading-tight">{formatCapitalizedName(profile.name) || "User"}</p>
-                <p className="text-[11px] text-slate-400 truncate mt-0.5">{profile.email}</p>
-                <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-orange-500 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full">
-                  Student
-                </span>
-              </div>
-            </div>
-            {/* Completion bar */}
-            <div className="bg-slate-50 rounded-2xl px-3 py-2.5 border border-slate-100">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] text-slate-500 font-semibold">Profile Completion</span>
-                <span className={cx("text-[10px] font-black", profileCompletion === 100 ? "text-green-500" : "text-orange-500")}>
-                  {profileCompletion}%
-                </span>
-              </div>
-              <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-                <div
-                  className={cx("h-full rounded-full transition-all duration-700",
-                    profileCompletion === 100 ? "bg-linear-to-r from-green-400 to-emerald-500" : "bg-linear-to-r from-orange-400 to-amber-500"
-                  )}
-                  style={{ width: `${profileCompletion}%` }}
-                />
-              </div>
-              <p className="text-[10px] text-slate-400 mt-1">
-                {profileCompletion < 100 ? "Add education to unlock job matches" : "Profile fully complete ✓"}
-              </p>
-            </div>
-          </div>
-
-          {/* ── Stats strip ── */}
-          <div className="shrink-0 grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 bg-slate-50/60">
-            {[
-              { label: "Jobs", v: jobsNavCount.total, color: "text-orange-500" },
-              // { label: "Events", v: annNavCount.total, color: "text-violet-500" },
-              { label: "Age", v: age || "—", color: "text-slate-600" },
-            ].map(s => (
-              <div key={s.label} className="py-3 text-center">
-                <p className={cx("text-lg font-black", s.color)}>{s.v}</p>
-                <p className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold mt-0.5">{s.label}</p>
-              </div>
-            ))}
-          </div>
-
           {/* ── Nav items ── */}
           <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" style={{ scrollbarWidth: "none" }}>
             {NAV.map(t => {
@@ -1440,11 +1389,45 @@ const UserProfilePage = () => {
 
           {/* ── Sticky top bar (desktop) ── */}
           <div className="shrink-0 bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between gap-4 shadow-sm">
-            <div className="min-w-0">
-              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Student Dashboard</p>
-              <h2 className="text-base font-black text-slate-800 leading-tight truncate">
-                Welcome back, <span className="text-orange-500">{formatCapitalizedName(profile.name?.split(" ")[0]) || "User"}</span>
-              </h2>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <AvatarSVG size={44} />
+              <div className="min-w-0">
+                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Welcome back</p>
+                <h2 className="text-base font-black text-slate-800 leading-tight truncate">
+                  {formatCapitalizedName(profile.name) || "User"}
+                  <span className="ml-2 align-middle inline-flex items-center text-[10px] font-bold text-orange-500 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full">Student</span>
+                </h2>
+                <p className="text-[11px] text-slate-400 truncate">{profile.email}</p>
+              </div>
+              {/* Profile completion + quick stats */}
+              <div className="hidden xl:flex items-center gap-5 ml-4 pl-5 border-l border-slate-100">
+                <div className="w-44">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] text-slate-500 font-semibold">Profile Completion</span>
+                    <span className={cx("text-[10px] font-black", profileCompletion === 100 ? "text-green-500" : "text-orange-500")}>{profileCompletion}%</span>
+                  </div>
+                  <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className={cx("h-full rounded-full transition-all duration-700",
+                        profileCompletion === 100 ? "bg-linear-to-r from-green-400 to-emerald-500" : "bg-linear-to-r from-orange-400 to-amber-500")}
+                      style={{ width: `${profileCompletion}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-0.5">{profileCompletion < 100 ? "Add education to unlock job matches" : "Profile fully complete ✓"}</p>
+                </div>
+                {[
+                  { label: "Jobs", v: jobsNavCount.total, color: "text-orange-500" },
+                  { label: "Age", v: age || "—", color: "text-slate-600" },
+                ].map((st) => (
+                  <div key={st.label} className="text-center">
+                    <p className={cx("text-lg font-black leading-none", st.color)}>{st.v}</p>
+                    <p className="text-[9px] text-slate-400 uppercase tracking-wider font-semibold mt-1">{st.label}</p>
+                  </div>
+                ))}
+              </div>
+              {/* Smaller screens: just the percentage */}
+              <span className={cx("xl:hidden ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black",
+                profileCompletion === 100 ? "bg-green-50 text-green-600" : "bg-orange-50 text-orange-600")}>{profileCompletion}%</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -1505,11 +1488,6 @@ const UserProfilePage = () => {
           {/* ── Scrollable content area ── */}
           <div className="flex-1 overflow-y-auto px-4 lg:px-6 py-4" style={{ scrollbarWidth: "thin", scrollbarColor: "#cbd5e1 transparent" }}>
             <div />
-
-            {/* Mobile-only Top Profile Card */}
-            <div className="block lg:hidden">
-              <ProfileCard token={token} />
-            </div>
 
             {/* Unverified email banner */}
             {isEmailVerified === false && (
