@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
 import { resumeApi, errorText } from "@/utils/resume/api";
 
@@ -58,8 +59,8 @@ export default function SyncProfileDialog({ open, onClose, token, resumeId, onSy
     } finally { setSaving(false); }
   };
 
-  return (
-    <div className="fixed inset-0 z-[300] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Save details to profile">
+  return createPortal(
+    <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Save details to profile">
       <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
         <div className="border-b border-slate-100 bg-gradient-to-r from-orange-500 to-amber-500 p-5 text-white">
           <p className="text-lg font-black leading-snug">Would you like to save these details to your CareerMitra profile as well?</p>
@@ -119,6 +120,7 @@ export default function SyncProfileDialog({ open, onClose, token, resumeId, onSy
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

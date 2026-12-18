@@ -461,8 +461,8 @@ function Builder({ id }) {
       </div>
 
       {/* ── Template picker ── */}
-      {pickerOpen && (
-        <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Choose a template">
+      {pickerOpen && mounted && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Choose a template">
           <div className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <div>
@@ -478,7 +478,8 @@ function Builder({ id }) {
               />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <SyncProfileDialog open={syncOpen} onClose={() => setSyncOpen(false)} token={token} resumeId={id} />

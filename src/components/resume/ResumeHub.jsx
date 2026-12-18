@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { resumeApi, errorText } from "@/utils/resume/api";
@@ -30,7 +31,7 @@ export default function ResumeHub({ token }) {
   const [access, setAccess] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [resumes, setResumes] = useState(null);
-  const [fromProfile, setFromProfile] = useState(false);
+  const [pending, setPending] = useState(null); // template waiting for "from profile / from scratch"
   const [busyKey, setBusyKey] = useState("");
   const [error, setError] = useState("");
   const galleryRef = useRef(null);
@@ -55,7 +56,8 @@ export default function ResumeHub({ token }) {
     return () => { live = false; };
   }, [token]);
 
-  const startWith = async (tpl) => {
+  const startWith = async (tpl, fromProfile) => {
+    setPending(null);
     setBusyKey(tpl.key);
     try {
       const r = await resumeApi.create(token, { templateKey: tpl.key, fromProfile });
@@ -66,10 +68,7 @@ export default function ResumeHub({ token }) {
     }
   };
 
-  const useProfile = () => {
-    setFromProfile(true);
-    scrollWithin(galleryRef.current);
-  };
+  const goToTemplates = () => scrollWithin(galleryRef.current);
 
   const duplicate = async (r) => {
     try {
@@ -116,11 +115,11 @@ export default function ResumeHub({ token }) {
             <p className="mt-2 text-sm text-slate-300">Pick a design, fill simple fields, watch it update live, then download a PDF. Make as many resumes as you like — one for every kind of job.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
-            <button type="button" onClick={useProfile}
+            <button type="button" onClick={goToTemplates}
               className="rounded-2xl bg-orange-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-orange-900/30 transition hover:bg-orange-600">
               ✨ Create Resume Using My Profile
             </button>
-            <button type="button" onClick={() => { setFromProfile(false); scrollWithin(galleryRef.current); }}
+            <button type="button" onClick={goToTemplates}
               className="rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
               Start from scratch
             </button>
@@ -173,23 +172,35 @@ export default function ResumeHub({ token }) {
             <h3 className="text-lg font-black text-slate-800">{resumes?.length ? "Start a new resume" : "Choose a template"}</h3>
             <p className="text-xs text-slate-500">You can switch templates any time without losing what you’ve typed.</p>
           </div>
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
-            <button type="button" onClick={() => setFromProfile(false)} className={`rounded-lg px-3 py-1.5 ${!fromProfile ? "bg-white text-orange-600 shadow" : "text-slate-500"}`}>Blank</button>
-            <button type="button" onClick={() => setFromProfile(true)} className={`rounded-lg px-3 py-1.5 ${fromProfile ? "bg-white text-orange-600 shadow" : "text-slate-500"}`}>Use my profile</button>
-          </div>
         </div>
-        {fromProfile && (
-          <div className="mb-4 rounded-2xl border border-orange-200 bg-orange-50 p-3 text-sm text-orange-800">
-            <b>Pick a template to continue.</b> We’ll fill in your name, contact, education and certifications from your CareerMitra profile — you only add what’s missing.
-            {!access.profile_completed && <span className="block text-xs text-orange-700">Your profile isn’t complete yet, so some fields will be empty. You can fill them in the next step.</span>}
-          </div>
-        )}
         {templates.length === 0 ? (
           <p className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">No templates are available right now. Please check back soon.</p>
         ) : (
-          <TemplateGallery templates={templates} onSelect={startWith} busyKey={busyKey} />
+          <TemplateGallery templates={templates} onSelect={setPending} busyKey={busyKey} />
         )}
       </section>
+      {pending && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label="How do you want to start?" onClick={() => setPending(null)}>
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500">{pending.name} template</p>
+            <h3 className="mt-1 text-xl font-black text-slate-800">How would you like to start?</h3>
+            <div className="mt-5 space-y-3">
+              <button type="button" onClick={() => startWith(pending, true)}
+                className="w-full rounded-2xl bg-orange-500 px-5 py-4 text-left text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600">
+                <span className="block text-sm font-black">✨ Create Resume Using My Profile</span>
+                <span className="mt-0.5 block text-xs text-orange-50">We fill in your name, contact, education and certifications. You add the rest.{!access.profile_completed ? " Your profile isn’t complete, so some fields will be empty." : ""}</span>
+              </button>
+              <button type="button" onClick={() => startWith(pending, false)}
+                className="w-full rounded-2xl border-2 border-slate-200 px-5 py-4 text-left transition hover:border-orange-300 hover:bg-orange-50/40">
+                <span className="block text-sm font-black text-slate-800">Start from scratch</span>
+                <span className="mt-0.5 block text-xs text-slate-500">An empty resume — type everything yourself.</span>
+              </button>
+            </div>
+            <button type="button" onClick={() => setPending(null)} className="mt-4 w-full text-center text-xs font-bold text-slate-400 hover:text-slate-600">Cancel</button>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
